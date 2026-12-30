@@ -1,0 +1,106 @@
+git : warning: in the working copy of 'server/index.js', LF will be replaced by CRLF the next time Git touches it
+At line:1 char:412
++ ... work-session-13-bank\ex04\app"; $diff = (git diff --stat 2>&1 | Out-S ...
++                                              ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'tests/safety.api.test.js', LF will be replaced by CRLF the next time Git touches it
+ server/index.js          | 24 ++++++++++++++++++++++--
+ tests/safety.api.test.js | 35 +++++++++++++++++++++++++++++++++++
+ 2 files changed, 57 insertions(+), 2 deletions(-)
+
+git : warning: in the working copy of 'server/index.js', LF will be replaced by CRLF the next time Git touches it
+At line:1 char:457
++ ... = (git diff --stat 2>&1 | Out-String) + "`n" + (git diff 2>&1 | Out-S ...
++                                                     ~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'tests/safety.api.test.js', LF will be replaced by CRLF the next time Git touches it
+diff --git a/server/index.js b/server/index.js
+index 21453c7..473ace0 100644
+--- a/server/index.js
++++ b/server/index.js
+@@ -14,6 +14,7 @@ import {db} from './db.js';
+ 
+ const distDir = resolve(fileURLToPath(new URL('../dist', import.meta.url)));
+ const port = Number(process.env.PORT) || 5191;
++const MAX_BOOKING_BODY_BYTES = 64 * 1024;
+ 
+ const MIME_TYPES = {
+   '.html': 'text/html; charset=utf-8',
+@@ -105,8 +106,27 @@ createServer(async (request, response) => {
+   }
+ 
+   if (request.method === 'POST' && url.pathname === '/api/bookings') {
+-    let raw = '';
+-    for await (const chunk of request) raw += chunk;
++    const contentLength = Number(request.headers['content-length']);
++    if (Number.isFinite(contentLength) && contentLength > MAX_BOOKING_BODY_BYTES) {
++      response.setHeader('connection', 'close');
++      return send(response, 413, {error: 'Dữ liệu gửi lên quá lớn (tối đa 64 KB)'});
++    }
++    const chunks = [];
++    let receivedBytes = 0;
++    let tooLarge = false;
++    for await (const chunk of request) {
++      receivedBytes += chunk.length;
++      if (receivedBytes > MAX_BOOKING_BODY_BYTES) {
++        tooLarge = true;
++        chunks.length = 0;
++        continue;
++      }
++      chunks.push(chunk);
++    }
++    if (tooLarge) {
++      return send(response, 413, {error: 'Dữ liệu gửi lên quá lớn (tối đa 64 KB)'});
++    }
++    const raw = Buffer.concat(chunks).toString('utf8');
+     let body;
+     try {
+       body = JSON.parse(raw) || {};
+diff --git a/tests/safety.api.test.js b/tests/safety.api.test.js
+index a60d724..0c0b297 100644
+--- a/tests/safety.api.test.js
++++ b/tests/safety.api.test.js
+@@ -56,4 +56,39 @@ describe('Booking API safety', () => {
+     });
+     assert.equal(moved.status, 409);
+   });
++
++  it('rejects oversized booking payloads with 413 without saving them', async () => {
++    const oversized = JSON.stringify({...valid, date: '2030-06-01', title: 'A'.repeat(100 * 1024)});
++    const res = await post(oversized);
++    assert.equal(res.status, 413);
++    assert.equal(typeof res.body.error, 'string');
++    assert.ok(res.body.error.length > 0);
++    const bookings = (await server.api('/api/bookings?owner=Nam')).body;
++    assert.equal(bookings.some((booking) => booking.date === '2030-06-01'), false);
++    assert.equal((await server.api('/api/health')).status, 200);
++  });
++
++  it('rejects oversized booking payloads sent without Content-Length header', async () => {
++    const oversized = JSON.stringify({...valid, date: '2030-06-02', title: 'B'.repeat(100 * 1024)});
++    const stream = new ReadableStream({
++      start(controller) {
++        const buf = Buffer.from(oversized, 'utf8');
++        const chunkSize = 16 * 1024;
++        for (let i = 0; i < buf.length; i += chunkSize) {
++          controller.enqueue(buf.subarray(i, i + chunkSize));
++        }
++        controller.close();
++      },
++    });
++    const res = await server.api('/api/bookings', {
++      method: 'POST',
++      body: stream,
++      duplex: 'half',
++    });
++    assert.equal(res.status, 413);
++    assert.equal(typeof res.body.error, 'string');
++    const bookings = (await server.api('/api/bookings?owner=Nam')).body;
++    assert.equal(bookings.some((booking) => booking.date === '2030-06-02'), false);
++    assert.equal((await server.api('/api/health')).status, 200);
++  });
+ });

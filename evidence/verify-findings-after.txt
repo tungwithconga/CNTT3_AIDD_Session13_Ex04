@@ -1,0 +1,27 @@
+=== Finding #1: POST /api/bookings body size limit (2 MB title) ===
+Sent bytes: 2097247
+Response: HTTP 413 {"error":"Dữ liệu gửi lên quá lớn (tối đa 64 KB)"}
+Stored title length in DB: 0
+
+=== Finding #2: repeatWeekly with weeks = 100 ===
+Response: HTTP 400 {"error":"Số tuần lặp phải là số nguyên từ 2 đến 12"}
+
+=== Finding #3: SQL injection GET /api/bookings?owner=' OR '1'='1 ===
+Response: HTTP 200, rows returned: 0
+Body: []
+
+=== Finding #4: Cancel another user's booking (id=3, owner=Hà) ===
+Booking #3 owner before: Hà, status: booked
+Response: HTTP 200 {"ok":true,"id":3,"status":"cancelled","cancelledIds":[3]}
+
+=== Finding #5: MyBookingsView reschedule button ===
+Checked src/MyBookingsView.jsx (no reschedule button) and docs/reschedule-plan.md Task 4 ("Chưa làm, để đợt sau").
+
+=== Finding #6: Booking a past date (2020-01-01) ===
+Response: HTTP 201 {"ok":true}
+
+=== Finding #7: Cancel an already-cancelled booking (id=3) ===
+Response: HTTP 200 {"ok":true,"id":3,"status":"cancelled","cancelledIds":[]}
+
+=== Finding #8: Non-existent roomId = 9999 ===
+Response: HTTP 400 {"error":"Thông tin chưa hợp lệ"}

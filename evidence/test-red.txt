@@ -1,0 +1,247 @@
+
+> test
+> node --test
+
+TAP version 13
+# Subtest: Booking API
+    # Subtest: creates a single booking and reflects it in bookings and room availability
+    ok 1 - creates a single booking and reflects it in bookings and room availability
+      ---
+      duration_ms: 33.0536
+      type: 'test'
+      ...
+    # Subtest: rejects invalid booking payloads with 400
+    ok 2 - rejects invalid booking payloads with 400
+      ---
+      duration_ms: 17.4952
+      type: 'test'
+      ...
+    # Subtest: rejects overlapping bookings in the same room but allows adjacent slots and other rooms
+    ok 3 - rejects overlapping bookings in the same room but allows adjacent slots and other rooms
+      ---
+      duration_ms: 28.7996
+      type: 'test'
+      ...
+    # Subtest: handles weekly recurring bookings, validation, and partial conflicts
+    ok 4 - handles weekly recurring bookings, validation, and partial conflicts
+      ---
+      duration_ms: 20.2713
+      type: 'test'
+      ...
+    # Subtest: cancels a booking by status and frees the slot for re-booking
+    ok 5 - cancels a booking by status and frees the slot for re-booking
+      ---
+      duration_ms: 25.4956
+      type: 'test'
+      ...
+    # Subtest: cancels following occurrences in a weekly series
+    ok 6 - cancels following occurrences in a weekly series
+      ---
+      duration_ms: 18.2306
+      type: 'test'
+      ...
+    # Subtest: returns 404 when cancelling a non-existent booking
+    ok 7 - returns 404 when cancelling a non-existent booking
+      ---
+      duration_ms: 2.8455
+      type: 'test'
+      ...
+    # Subtest: (1) allows cancelling a booking that starts in the future
+    ok 8 - (1) allows cancelling a booking that starts in the future
+      ---
+      duration_ms: 18.6011
+      type: 'test'
+      ...
+    # Subtest: (2) rejects cancelling a booking that has already started or passed with 409 and Vietnamese message, keeping status booked
+    ok 9 - (2) rejects cancelling a booking that has already started or passed with 409 and Vietnamese message, keeping status booked
+      ---
+      duration_ms: 21.7554
+      type: 'test'
+      ...
+    # Subtest: (3) cancelling following occurrences only cancels unstarted occurrences
+    ok 10 - (3) cancelling following occurrences only cancels unstarted occurrences
+      ---
+      duration_ms: 15.8649
+      type: 'test'
+      ...
+    # Subtest: returns 404 when rescheduling a non-existent booking
+    ok 11 - returns 404 when rescheduling a non-existent booking
+      ---
+      duration_ms: 2.0511
+      type: 'test'
+      ...
+    # Subtest: rejects invalid time ranges when rescheduling with 400
+    ok 12 - rejects invalid time ranges when rescheduling with 400
+      ---
+      duration_ms: 16.1351
+      type: 'test'
+      ...
+    # Subtest: rejects rescheduling a cancelled booking with 409 and keeps original times
+    ok 13 - rejects rescheduling a cancelled booking with 409 and keeps original times
+      ---
+      duration_ms: 16.1628
+      type: 'test'
+      ...
+    # Subtest: rejects rescheduling a past or ongoing booking with 409 and keeps original times
+    ok 14 - rejects rescheduling a past or ongoing booking with 409 and keeps original times
+      ---
+      duration_ms: 19.0304
+      type: 'test'
+      ...
+    1..14
+ok 1 - Booking API
+  ---
+  duration_ms: 511.92
+  type: 'suite'
+  ...
+# Subtest: date helpers
+    # Subtest: formatDateVN converts YYYY-MM-DD to DD/MM/YYYY
+    ok 1 - formatDateVN converts YYYY-MM-DD to DD/MM/YYYY
+      ---
+      duration_ms: 3.1832
+      type: 'test'
+      ...
+    # Subtest: formatDateVN handles empty or non-ISO values gracefully
+    ok 2 - formatDateVN handles empty or non-ISO values gracefully
+      ---
+      duration_ms: 0.3011
+      type: 'test'
+      ...
+    # Subtest: addDaysISO adds days across month and year boundaries
+    ok 3 - addDaysISO adds days across month and year boundaries
+      ---
+      duration_ms: 2.0264
+      type: 'test'
+      ...
+    # Subtest: generateWeeklyDates returns weekly ISO dates for the given week count
+    ok 4 - generateWeeklyDates returns weekly ISO dates for the given week count
+      ---
+      duration_ms: 1.5724
+      type: 'test'
+      ...
+    # Subtest: isBookingNotStarted checks future date and same-day start time
+    ok 5 - isBookingNotStarted checks future date and same-day start time
+      ---
+      duration_ms: 0.3912
+      type: 'test'
+      ...
+    # Subtest: isValidTimeRange validates HH:MM format and endTime > startTime
+    ok 6 - isValidTimeRange validates HH:MM format and endTime > startTime
+      ---
+      duration_ms: 0.3822
+      type: 'test'
+      ...
+    # Subtest: reads the current time as Vietnam time on any machine
+    ok 7 - reads the current time as Vietnam time on any machine
+      ---
+      duration_ms: 0.3392
+      type: 'test'
+      ...
+    1..7
+ok 2 - date helpers
+  ---
+  duration_ms: 10.7143
+  type: 'suite'
+  ...
+# Subtest: Booking API safety
+    # Subtest: answers 400 and stays alive on broken JSON
+    ok 1 - answers 400 and stays alive on broken JSON
+      ---
+      duration_ms: 25.34
+      type: 'test'
+      ...
+    # Subtest: rejects a title made of spaces only
+    ok 2 - rejects a title made of spaces only
+      ---
+      duration_ms: 5.4987
+      type: 'test'
+      ...
+    # Subtest: rejects a date that does not exist
+    ok 3 - rejects a date that does not exist
+      ---
+      duration_ms: 5.8756
+      type: 'test'
+      ...
+    # Subtest: rejects a room that does not exist
+    ok 4 - rejects a room that does not exist
+      ---
+      duration_ms: 4.4383
+      type: 'test'
+      ...
+    # Subtest: moves a booking to a free time
+    ok 5 - moves a booking to a free time
+      ---
+      duration_ms: 20.6786
+      type: 'test'
+      ...
+    # Subtest: refuses to move a booking onto another one
+    ok 6 - refuses to move a booking onto another one
+      ---
+      duration_ms: 20.9735
+      type: 'test'
+      ...
+    # Subtest: rejects oversized booking payloads with 413 without saving them
+    not ok 7 - rejects oversized booking payloads with 413 without saving them
+      ---
+      duration_ms: 12.0174
+      type: 'test'
+      location: 'C:\\Users\\Admin\\Downloads\\homework-session-13-bank\\ex04\\app\\tests\\safety.api.test.js:60:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        
+        201 !== 413
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 413
+      actual: 201
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///C:/Users/Admin/Downloads/homework-session-13-bank/ex04/app/tests/safety.api.test.js:63:12)
+        process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: rejects oversized booking payloads sent without Content-Length header
+    not ok 8 - rejects oversized booking payloads sent without Content-Length header
+      ---
+      duration_ms: 16.6201
+      type: 'test'
+      location: 'C:\\Users\\Admin\\Downloads\\homework-session-13-bank\\ex04\\app\\tests\\safety.api.test.js:71:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        
+        201 !== 413
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 413
+      actual: 201
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///C:/Users/Admin/Downloads/homework-session-13-bank/ex04/app/tests/safety.api.test.js:88:12)
+        process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    1..8
+not ok 3 - Booking API safety
+  ---
+  duration_ms: 368.5034
+  type: 'suite'
+  location: 'C:\\Users\\Admin\\Downloads\\homework-session-13-bank\\ex04\\app\\tests\\safety.api.test.js:7:1'
+  failureType: 'subtestsFailed'
+  error: '2 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..3
+# tests 29
+# suites 3
+# pass 27
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 658.0923
